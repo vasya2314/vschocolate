@@ -12,8 +12,10 @@ use App\Actions\TgNotification\SetTgTokenAction;
 use App\Constants\TgStatus;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\TgSettings\TgSettingsRequest;
+use App\Http\Requests\VkSettings\VkSettingsRequest;
 use App\Models\FromPlatform;
 use App\Models\Product;
+use App\Services\Vk\VkSettings;
 use App\View\Components\Alert;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -27,6 +29,7 @@ class SettingsController extends Controller
         GetTgTokenAction $getTgTokenAction,
         GetTgChatIdAction $getTgChatIdAction,
         GetTgStatusAction $getTgStatusAction,
+        VkSettings $vkSettings,
     ): Factory|Application|View
     {
         $fromPlatforms = FromPlatform::withTrashed()
@@ -44,7 +47,9 @@ class SettingsController extends Controller
         $tgStatus = $getTgStatusAction->handle();
         $tgStatusValues = TgStatus::labels();
 
-        return view('pages.settings', compact('fromPlatforms', 'products', 'token', 'chatId', 'tgStatus', 'tgStatusValues'));
+        $hasVkServiceToken = (bool) $vkSettings->serviceToken();
+
+        return view('pages.settings', compact('fromPlatforms', 'products', 'token', 'chatId', 'tgStatus', 'tgStatusValues', 'hasVkServiceToken'));
     }
 
     public function saveTgSettings(
@@ -67,5 +72,13 @@ class SettingsController extends Controller
             return back()->with(Alert::TYPE_ERROR, $e->getMessage())
                 ->withInput();
         }
+    }
+
+    public function saveVkSettings(VkSettingsRequest $request, VkSettings $vkSettings): RedirectResponse
+    {
+        $vkSettings->setServiceToken($request->validated('vk_service_token'));
+
+        return redirect()->route('settings.index')
+            ->with(Alert::TYPE_SUCCESS, 'Сервисный ключ ВК сохранён');
     }
 }
