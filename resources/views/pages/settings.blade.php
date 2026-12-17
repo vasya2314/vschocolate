@@ -5,9 +5,9 @@
 <x-layouts.main title="{{ $title }}">
     <div>
         <x-ui.title.h-2 label="{{ $title }}" class="mt-6" />
-        <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div class="w-full">
-                <div class="px-4 py-3 bg-white rounded-lg shadow-md h-full flex flex-col">
+                <div class="panel p-5 sm:p-6 h-full flex flex-col">
                     <x-ui.title.h-3 label="Список платформ"/>
 
                     @if($fromPlatforms->isNotEmpty())
@@ -27,21 +27,21 @@
                                     </div>
                                     <div class="flex gap-2">
                                         @if(is_null($fromPlatform->deleted_at))
-                                            <a href="{{ route('fromPlatform.edit', $fromPlatform->id) }}" class="text-blue-600 hover:text-blue-800 cursor-pointer">
-                                                <i class="bi bi-pencil inline-block w-7 h-7 text-xl"></i>
+                                            <a href="{{ route('fromPlatform.edit', $fromPlatform->id) }}" class="text-brand hover:text-cocoa cursor-pointer">
+                                                <i class="bi bi-pencil row-icon" aria-hidden="true"></i><span class="sr-only">Изменить</span>
                                             </a>
                                             <form action="{{ route('fromPlatform.delete', $fromPlatform->id) }}" method="POST" onsubmit="return confirm('Вы действительно хотите удалить платформу?');">
                                                 @csrf
                                                 @method('delete')
                                                 <button type="submit" class="text-red-600 hover:text-red-800 cursor-pointer">
-                                                    <i class="bi bi-trash3 inline-block w-7 h-7 text-xl"></i>
+                                                    <i class="bi bi-trash3 row-icon" aria-hidden="true"></i><span class="sr-only">Удалить</span>
                                                 </button>
                                             </form>
                                         @else
                                             <form action="{{ route('fromPlatform.restore', $fromPlatform->id) }}" method="POST">
                                                 @csrf
                                                 <button type="submit" class="text-gray-500 hover:text-gray-700 cursor-pointer">
-                                                    <i class="bi bi-arrow-clockwise inline-block w-7 h-7 text-xl"></i>
+                                                    <i class="bi bi-arrow-clockwise row-icon" aria-hidden="true"></i><span class="sr-only">Восстановить</span>
                                                 </button>
                                             </form>
                                         @endif
@@ -62,7 +62,7 @@
             </div>
 
             <div class="w-full">
-                <div class="px-4 py-3 bg-white rounded-lg shadow-md h-full flex flex-col">
+                <div class="panel p-5 sm:p-6 h-full flex flex-col">
                     <x-ui.title.h-3 label="Список товаров"/>
 
                     @if($products->isNotEmpty())
@@ -82,21 +82,21 @@
                                     </div>
                                     <div class="flex gap-2">
                                         @if(is_null($product->deleted_at))
-                                            <a href="{{ route('product.edit', $product->id) }}" class="text-blue-600 hover:text-blue-800 cursor-pointer">
-                                                <i class="bi bi-pencil inline-block w-7 h-7 text-xl"></i>
+                                            <a href="{{ route('product.edit', $product->id) }}" class="text-brand hover:text-cocoa cursor-pointer">
+                                                <i class="bi bi-pencil row-icon" aria-hidden="true"></i><span class="sr-only">Изменить</span>
                                             </a>
                                             <form action="{{ route('product.delete', $product->id) }}" method="POST" onsubmit="return confirm('Вы действительно хотите удалить товар?');">
                                                 @csrf
                                                 @method('delete')
                                                 <button type="submit" class="text-red-600 hover:text-red-800 cursor-pointer">
-                                                    <i class="bi bi-trash3 inline-block w-7 h-7 text-xl"></i>
+                                                    <i class="bi bi-trash3 row-icon" aria-hidden="true"></i><span class="sr-only">Удалить</span>
                                                 </button>
                                             </form>
                                         @else
                                             <form action="{{ route('product.restore', $product->id) }}" method="POST">
                                                 @csrf
                                                 <button type="submit" class="text-gray-500 hover:text-gray-700 cursor-pointer">
-                                                    <i class="bi bi-arrow-clockwise inline-block w-7 h-7 text-xl"></i>
+                                                    <i class="bi bi-arrow-clockwise row-icon" aria-hidden="true"></i><span class="sr-only">Восстановить</span>
                                                 </button>
                                             </form>
                                         @endif
@@ -117,7 +117,7 @@
             </div>
 
             <div class="w-full">
-                <div class="px-4 py-3 bg-white rounded-lg shadow-md h-full flex flex-col">
+                <div class="panel p-5 sm:p-6 h-full flex flex-col">
                     <x-ui.title.h-3 label="Уведомления в TG"/>
                     <form action="{{ route('settings.saveTgSettings') }}" method="POST" class="flex flex-col justify-end">
                         @csrf

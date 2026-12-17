@@ -1,7 +1,7 @@
 @props(['label'])
 
 <h1
-    {{ $attributes->merge(["class" => "mb-4 text-3xl font-semibold text-gray-700"]) }}
+    {{ $attributes->merge(["class" => "page-title mb-5"]) }}
 >
     {{ $label }}
 </h1>

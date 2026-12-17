@@ -1,39 +1,20 @@
 @php
-    $toneClasses = [
-        'good' => 'text-green-600',
-        'bad' => 'text-red-600',
-        'neutral' => 'text-gray-400',
-    ];
+    $tones = ['good' => 'text-emerald-800 bg-emerald-50', 'bad' => 'text-red-800 bg-red-50', 'neutral' => 'text-gray-600 bg-gray-100'];
 @endphp
-
-@if(!empty($items))
-    <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-3">
-        @foreach($items as $item)
-            <!-- Card -->
-            <div class="flex items-center p-4 bg-white rounded-lg shadow-xs">
-                <div class="p-3 mr-4 {{ $item['classes'] }} rounded-full">
-                    <i class="{{ $item['icon'] }} w-5 h-5 flex justify-center items-center text-lg"></i>
-                </div>
-                <div class="min-w-0">
-                    <p class="mb-2 text-sm font-medium text-gray-600">
-                        {{ $item['name'] }}
-                    </p>
-                    <p class="text-lg font-semibold text-gray-700">
-                        {{ $item['value'] }}
-                    </p>
-                    @if(!empty($item['delta']))
-                        <p
-                            class="mt-1 text-xs {{ $toneClasses[$item['delta']['tone']] }}"
-                            @if($item['delta']['title']) title="{{ $item['delta']['title'] }}" @endif
-                        >
-                            {{ $item['delta']['text'] }}
-                            @if($item['delta']['text'] !== '—')
-                                <span class="text-gray-400">{{ $item['delta']['suffix'] ?? 'к прошлому месяцу' }}</span>
-                            @endif
-                        </p>
-                    @endif
-                </div>
+<div class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+    @foreach($items as $item)
+        <section class="panel metric">
+            <div class="flex items-center gap-2.5">
+                <i class="{{ $item['icon'] }} {{ $item['classes'] }} grid size-9 shrink-0 place-items-center rounded-xl text-lg"></i>
+                <h2 class="text-xs font-semibold text-gray-600 sm:text-sm">{{ $item['name'] }}</h2>
             </div>
-        @endforeach
-    </div>
-@endif
+            <p class="mt-3 text-xl leading-tight font-extrabold tracking-tight sm:text-2xl xl:text-[1.7rem]">{{ $item['value'] }}</p>
+            @if($item['delta'] && $item['delta']['text'] !== '—')
+                <p class="mt-2 flex flex-wrap items-center gap-1 text-xs text-gray-500" title="{{ $item['delta']['title'] }}">
+                    <span class="rounded-md px-1.5 py-0.5 font-bold {{ $tones[$item['delta']['tone']] }}">{{ $item['delta']['text'] }}</span>
+                    {{ $item['delta']['suffix'] ?? 'к прошлому месяцу' }}
+                </p>
+            @endif
+        </section>
+    @endforeach
+</div>

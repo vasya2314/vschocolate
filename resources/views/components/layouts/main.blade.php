@@ -1,20 +1,16 @@
 <!DOCTYPE html>
 <html x-data="data()" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     @include('head', compact('title'))
-    <body>
-        <div
-            class="flex h-screen bg-gray-50"
-            :class="{ 'overflow-hidden': isSideMenuOpen }"
-        >
-            @include('sidebar')
-            <div class="flex flex-col flex-1 w-full">
-                @include('header')
-                <main class="h-full overflow-y-auto">
-                    <div class="container px-6 mx-auto grid">
-                        {{ $slot }}
-                    </div>
-                </main>
-            </div>
+    <body @resize.window="mobile = window.innerWidth < 1024; if (!mobile) closeSideMenu()"
+          @keydown.escape.window="closeSideMenu(); closeProfileMenu(); closeFilter()"
+          :class="{ 'overflow-hidden': isSideMenuOpen || isFilterOpen }">
+        @include('sidebar')
+        <div class="lg:pl-60">
+            @include('header')
+            <main class="page-wrap pb-12">
+                <x-alert />
+                {{ $slot }}
+            </main>
         </div>
     </body>
 </html>

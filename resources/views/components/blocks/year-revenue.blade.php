@@ -1,7 +1,7 @@
 {{-- Выручка по месяцам за год. Клик по столбцу открывает главную за этот месяц. --}}
-<div class="min-w-0 p-4 mb-8 bg-white rounded-lg shadow-xs">
+<div class="min-w-0 panel p-5 sm:p-6">
     <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6">
-        <h4 class="font-semibold text-gray-800">Выручка по месяцам, {{ $year }}</h4>
+        <h4 class="text-lg font-bold tracking-tight">Выручка по месяцам, {{ $year }}</h4>
         <p class="text-sm text-gray-500">
             За год: <span class="font-semibold text-gray-700">{{ kopToRubView($yearSum) }}</span>
         </p>
@@ -36,7 +36,7 @@
                             $tooltipY = $height > 50
                                 ? 'top: ' . (100 - $height) . '%; margin-top: 0.5rem'
                                 : 'bottom: ' . $height . '%; margin-bottom: 0.5rem';
-                            $barColor = $month['is_selected'] ? 'bg-orange-400' : 'bg-[#8b7bd8]';
+                            $barColor = $month['is_selected'] ? 'bg-orange-400' : 'bg-brand';
                         @endphp
                         <a
                             href="{{ $month['url'] }}"

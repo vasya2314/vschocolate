@@ -1,8 +1,6 @@
-@props(['label', 'type'])
+@props(['label', 'type', 'icon' => null])
 
-<button
-    {{ $attributes->merge(["class" => "block cursor-pointer block px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none"]) }}
-    type="{{ $type }}"
->
+<button {{ $attributes->class(['btn btn-secondary']) }} type="{{ $type }}">
+    @if($icon)<i class="bi bi-{{ $icon }}" aria-hidden="true"></i>@endif
     {{ $label }}
 </button>

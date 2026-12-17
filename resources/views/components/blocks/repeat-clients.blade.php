@@ -1,6 +1,6 @@
 {{-- Повторные клиенты --}}
-<div class="min-w-0 p-4 bg-white rounded-lg shadow-xs">
-    <h4 class="mb-1 font-semibold text-gray-800">Повторные клиенты</h4>
+<div class="min-w-0 panel p-5 sm:p-6">
+    <h4 class="mb-1 text-lg font-bold tracking-tight">Повторные клиенты</h4>
     <p class="mb-4 text-xs text-gray-400">Повторный — у кого больше одного неотменённого заказа за всё время</p>
 
     @if($periodOrders > 0)
@@ -9,7 +9,7 @@
             <span class="text-sm text-gray-500">заказов месяца — от повторных клиентов</span>
         </div>
         <div class="flex h-2 mt-3 overflow-hidden rounded-full bg-gray-100" role="img" aria-label="Повторные: {{ $repeatOrders }} из {{ $periodOrders }} заказов">
-            <div class="h-full bg-[#8b7bd8]" style="width: {{ $repeatShare }}%"></div>
+            <div class="h-full bg-brand" style="width: {{ $repeatShare }}%"></div>
         </div>
         <p class="mt-2 text-xs text-gray-500">
             {{ $repeatOrders }} из {{ $periodOrders }} заказов ·
@@ -29,7 +29,7 @@
                     <span class="min-w-0 truncate">
                         <span class="text-gray-400">{{ $i + 1 }}.</span>
                         @if(is_null($row['client']->deleted_at))
-                            <a href="{{ route('client.edit', $row['client']->id) }}" class="text-gray-700 hover:text-purple-600 hover:underline">{{ $row['client']->name }}</a>
+                            <a href="{{ route('client.edit', $row['client']->id) }}" class="text-gray-700 hover:text-brand hover:underline">{{ $row['client']->name }}</a>
                         @else
                             <span class="text-gray-400">{{ $row['client']->name }}</span>
                         @endif

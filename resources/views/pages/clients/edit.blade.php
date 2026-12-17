@@ -14,7 +14,7 @@
             <div>
                 <h2 class="text-2xl font-semibold text-gray-700">{{ $client->name }}</h2>
                 <p class="mt-1 text-sm text-gray-500">
-                    <a href="tel:{{ $client->phone }}" class="hover:text-purple-600"><i class="bi bi-telephone mr-1"></i>{{ $client->phone_view }}</a>
+                    <a href="tel:{{ $client->phone }}" class="hover:text-brand"><i class="bi bi-telephone mr-1"></i>{{ $client->phone_view }}</a>
                     · {{ $client->fromPlatform?->name }}
                     @if($stats['first_date'])
                         · клиент с {{ $stats['first_date']->format('d.m.Y') }}
@@ -28,7 +28,7 @@
 
         <div class="grid gap-6 mb-8 md:grid-cols-2 xl:grid-cols-4">
             @foreach($cards as $card)
-                <div class="flex items-center p-4 bg-white rounded-lg shadow-xs">
+                <div class="flex items-center p-4 panel">
                     <div class="p-3 mr-4 {{ $card['classes'] }} rounded-full">
                         <i class="{{ $card['icon'] }} w-5 h-5 flex justify-center items-center text-lg"></i>
                     </div>
@@ -42,9 +42,9 @@
 
         <x-ui.title.h-3 label="Данные клиента" />
         <div
-            class="px-4 py-3 mb-8 bg-white rounded-lg shadow-md"
+            class="panel mb-8 max-w-4xl p-5 sm:p-7"
         >
-            <form action="{{ route('client.update', $client->id) }}" method="POST">
+            <form action="{{ route('client.update', $client->id) }}" method="POST" class="entry-form">
                 @csrf
                 @method('patch')
                 <x-ui.form.input label="ID" placeholder="ID" type="text" name="id" class="mb-4" disabled value="{{ $client->id }}" />
@@ -59,7 +59,7 @@
 
         <x-ui.title.h-3 label="История заказов" />
         @if($orders->isNotEmpty())
-            <div class="w-full overflow-hidden rounded-lg shadow-xs mb-8">
+            <div class="w-full overflow-hidden panel mb-8">
                 <div class="w-full overflow-x-auto">
                     <table class="w-full whitespace-no-wrap">
                         <thead>
@@ -89,7 +89,7 @@
                                     <x-orders.status :order="$order" />
                                 </td>
                                 <td class="px-4 py-3">
-                                    <a href="{{ route('order.edit', $order->id) }}" class="text-blue-600 hover:text-blue-800" aria-label="Открыть заказ №{{ $order->id }}">
+                                    <a href="{{ route('order.edit', $order->id) }}" class="text-brand hover:text-cocoa" aria-label="Открыть заказ №{{ $order->id }}">
                                         <i class="bi bi-pencil inline-block text-xl"></i>
                                     </a>
                                 </td>

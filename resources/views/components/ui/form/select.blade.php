@@ -1,39 +1,18 @@
-@props(['label', 'name', 'value' => false, 'multiple' => false, 'nullable' => false, 'options' => [], 'required' => false])
+@props(['label', 'name', 'value' => null, 'multiple' => false, 'nullable' => false, 'options' => [], 'required' => false])
 
-@php
-    $hasError = $errors->has($name);
-
-    if(!is_array($value))
-    {
-        $arr = [];
-        $arr[] = $value;
-
-        $value = $arr;
-    }
-@endphp
-
-<div {{ $attributes->merge(["class" => "control-wrap block text-sm w-full"]) }}>
-    <label class="block w-full">
-        <span class="text-gray-700">{{ $label }} @if($required) <sup class="text-red-500">*</sup> @endif</span>
+@php($selected = array_map('strval', (array) old($name, $value)))
+<div {{ $attributes->class(['control-wrap block text-sm w-full']) }}>
+    <label for="field-{{ $name }}" class="text-gray-700">
+        {{ $label }} @if($required) <sup class="text-red-500">*</sup> @endif
     </label>
-    <select
-        name="{{$name}}@if($multiple){{'[]'}}@endif"
-        class="appearance-none p-2.5 rounded-sm border block w-full mt-1 text-sm form-select
-        focus:border-purple-400 focus:outline-none focus:shadow-outline-purple
-            {{ $hasError ? 'border-red-500' : 'border-gray-300' }}
-        "
-        @if($required)
-            required="{{ $required }}"
-        @endif
-        @if($multiple)
-            multiple
-        @endif
-    >
+    <select id="field-{{ $name }}" name="{{ $name }}{{ $multiple ? '[]' : '' }}"
+        class="form-select block w-full border py-2.5 text-sm focus:outline-none {{ $errors->has($name) ? 'border-red-500' : 'border-gray-300' }}"
+        @required($required) @if($multiple) multiple @endif>
         @if($nullable)
-            <option value="" @if(!$value) {{ 'selected' }} @endif>Не выбрано</option>
+            <option value="">Не выбрано</option>
         @endif
         @foreach($options as $key => $val)
-            <option value="{{ $key }}" @if((in_array($key, $value) || $val == old($name))) {{ 'selected' }} @endif>{{ $val }}</option>
+            <option value="{{ $key }}" @selected(in_array((string) $key, $selected, true))>{{ $val }}</option>
         @endforeach
     </select>
     @error($name)

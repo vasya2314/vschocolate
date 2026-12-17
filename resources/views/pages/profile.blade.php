@@ -5,9 +5,9 @@
 <x-layouts.main title="{{ $title }}">
     <div>
         <x-ui.title.h-2 label="{{ $title }}" class="mt-6" />
-        <div class="grid grid-cols-1 gap-8 lg:grid-cols-2 mb-8">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 mb-8">
             <div class="w-full">
-                <div class="px-4 py-3 bg-white rounded-lg shadow-md h-full flex flex-col">
+                <div class="panel p-5 sm:p-6 h-full flex flex-col">
                     <x-ui.title.h-3 label="Личные данные"/>
                     <form action="{{ route('profile.update') }}" method="POST" class="flex flex-col">
                         @csrf
@@ -21,7 +21,7 @@
             </div>
 
             <div class="w-full">
-                <div class="px-4 py-3 bg-white rounded-lg shadow-md h-full flex flex-col">
+                <div class="panel p-5 sm:p-6 h-full flex flex-col">
                     <x-ui.title.h-3 label="Смена пароля"/>
                     <form action="{{ route('profile.updatePassword') }}" method="POST" class="flex flex-col">
                         @csrf

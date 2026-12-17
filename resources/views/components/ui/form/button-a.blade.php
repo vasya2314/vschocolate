@@ -1,8 +1,6 @@
-@props(['label', 'href'])
+@props(['label', 'href', 'icon' => null])
 
-<a
-    {{ $attributes->merge(["class" => "flex items-center justify-center px-4 py-2 text-sm font-medium leading-5 text-white transition-colors duration-150 bg-purple-600 border border-transparent rounded-lg active:bg-purple-600 hover:bg-purple-700 focus:outline-none focus:shadow-outline-purple"]) }}
-    href="{{ $href }}"
->
+<a {{ $attributes->class(['btn btn-primary']) }} href="{{ $href }}">
+    @if($icon)<i class="bi bi-{{ $icon }}" aria-hidden="true"></i>@endif
     {{ $label }}
 </a>

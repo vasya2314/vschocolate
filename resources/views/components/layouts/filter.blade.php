@@ -1,39 +1,14 @@
-@props([
-    'action'
-])
-
-<!-- Filter Backdrop -->
-<div
-    x-show="isFilterOpen"
-    x-transition:enter="transition ease-in-out duration-150"
-    x-transition:enter-start="opacity-0"
-    x-transition:enter-end="opacity-100"
-    x-transition:leave="transition ease-in-out duration-150"
-    x-transition:leave-start="opacity-100"
-    x-transition:leave-end="opacity-0"
-    class="fixed inset-0 z-20 flex items-end bg-[rgba(0,0,0,0.5)] sm:items-center sm:justify-center"
-></div>
-
-<!-- Filter Sidebar -->
-<aside
-    class="fixed inset-y-0 right-0 z-20 w-64 overflow-y-auto bg-white"
-    x-show="isFilterOpen"
-    x-transition:enter="transition ease-in-out duration-150"
-    x-transition:enter-start="opacity-0 transform translate-x-20"
-    x-transition:enter-end="opacity-100"
-    x-transition:leave="transition ease-in-out duration-150"
-    x-transition:leave-start="opacity-100"
-    x-transition:leave-end="opacity-0 transform translate-x-20"
-    @click.away="closeFilter"
-    @keydown.escape="closeFilter"
->
-    <form action="{{ $action }}" class="p-4">
-        <x-ui.title.h-3 label="Фильтр"/>
+@props(['action'])
+<div x-cloak x-show="isFilterOpen" @click="closeFilter" class="fixed inset-0 z-50 bg-cocoa/40"></div>
+<aside x-cloak x-show="isFilterOpen" class="fixed inset-y-0 right-0 z-50 w-full max-w-sm overflow-y-auto bg-white p-6 shadow-xl" aria-label="Фильтр">
+    <div class="mb-6 flex items-center justify-between">
+        <h2 class="text-xl font-bold">Фильтр</h2>
+        <button class="size-10 rounded-xl bg-gray-100" @click="closeFilter" aria-label="Закрыть фильтр"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <form action="{{ $action }}">
         {{ $slot }}
-        <div class="mt-6">
-            <x-ui.form.button label="Применить" type="submit" class="w-full"/>
-        </div>
-        <div class="mt-4">
+        <div class="mt-6 grid grid-cols-2 gap-3">
+            <x-ui.form.button label="Применить" type="submit"/>
             <x-ui.form.button-blue-a label="Сбросить" href="{{ $action }}"/>
         </div>
     </form>

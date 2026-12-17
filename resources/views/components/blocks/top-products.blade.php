@@ -1,6 +1,6 @@
 {{-- Популярные товары за период --}}
-<div class="min-w-0 p-4 bg-white rounded-lg shadow-xs">
-    <h4 class="mb-1 font-semibold text-gray-800">Популярные товары</h4>
+<div class="min-w-0 panel p-5 sm:p-6">
+    <h4 class="mb-1 text-lg font-bold tracking-tight">Популярные товары</h4>
     <p class="mb-4 text-xs text-gray-400">В скольких заказах месяца встречается товар (всего заказов: {{ $ordersCount }})</p>
 
     @if($rows->isEmpty())
@@ -14,7 +14,7 @@
                         <span class="text-gray-700 whitespace-nowrap">{{ $row['count'] }} <span class="text-gray-400">· {{ $row['share'] }}%</span></span>
                     </div>
                     <div class="h-2 mt-1 overflow-hidden bg-gray-100 rounded-full">
-                        <div class="h-full bg-[#8b7bd8] rounded-full" style="width: {{ $row['count'] / $maxCount * 100 }}%"></div>
+                        <div class="h-full bg-brand rounded-full" style="width: {{ $row['count'] / $maxCount * 100 }}%"></div>
                     </div>
                 </div>
             @endforeach

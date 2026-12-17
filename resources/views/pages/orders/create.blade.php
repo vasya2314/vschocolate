@@ -6,9 +6,9 @@
     <div>
         <x-ui.title.h-2 label="{{ $title }}" class="mt-6" />
         <div
-            class="px-4 py-3 mb-8 bg-white rounded-lg shadow-md"
+            class="panel mb-8 max-w-4xl p-5 sm:p-7"
         >
-            <form action="{{ route('order.store') }}" method="POST">
+            <form action="{{ route('order.store') }}" method="POST" class="entry-form">
                 @csrf
                 <x-ui.form.input label="Телефон клиента" placeholder="Телефон клиента" required="required" type="tel" name="client[phone]" class="mb-4" id="client-phone" />
 
@@ -18,12 +18,13 @@
                 <x-ui.form.select label="Площадка" placeholder="Площадка" required="required" :options="$fromPlatforms" name="client[from_platform_id]" class="mb-4 hidden" id="client-from-platform-id"/>
                 <x-ui.form.textarea label="Комментарий" placeholder="Комментарий" name="client[comment]" class="hidden mb-4" id="client-comment"/>
 
+                <h3 class="col-span-full border-t border-gray-200 pt-5 font-bold">Детали заказа</h3>
                 <x-ui.form.select label="Статус заказа" placeholder="Статус заказа" required="required" :options="$statuses" name="status" class="mb-4"/>
                 <x-ui.form.input label="Дата выдачи" placeholder="Дата выдачи" required="required" type="datetime-local" name="date_issue" class="mb-4" />
                 <x-ui.form.input label="Сумма заказа" placeholder="Сумма заказа" required="required" type="text" name="amount_total" class="mb-4" isAmount="true" />
                 <x-ui.form.input label="Оплаченная сумма заказа" placeholder="Оплаченная сумма заказа" required="required" type="text" name="amount_payed" class="mb-4" isAmount="true" />
-                <x-ui.form.select label="Товары" required="required" :options="$products" name="product_ids" multiple class="mb-4"/>
-                <x-ui.form.textarea label="Описание заказа" placeholder="Описание заказа" required="required" name="description" class="mb-4" />
+                <x-ui.form.select label="Товары" required="required" :options="$products" name="product_ids" multiple class="mb-4 col-span-full"/>
+                <x-ui.form.textarea label="Описание заказа" placeholder="Описание заказа" required="required" name="description" class="mb-4 col-span-full" />
 
                 <x-ui.form.button label="Создать" type="submit" class="mt-4 disabled:opacity-50 disabled:pointer-events-none" id="action-create-order" />
             </form>

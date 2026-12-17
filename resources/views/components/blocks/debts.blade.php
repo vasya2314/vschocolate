@@ -1,7 +1,7 @@
 {{-- Долг клиентов за всё время --}}
-<div class="min-w-0 p-4 mb-8 bg-white rounded-lg shadow-xs">
+<div class="min-w-0 panel p-5 sm:p-6">
     <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-        <h4 class="font-semibold text-gray-800">Долг клиентов</h4>
+        <h4 class="text-lg font-bold tracking-tight">Долг клиентов</h4>
         <span class="text-xs text-gray-400">за всё время, не зависит от выбранного месяца</span>
     </div>
 
@@ -35,12 +35,12 @@
                     <tr>
                         <td class="px-4 py-2">
                             @if(is_null($row['client']->deleted_at))
-                                <a href="{{ route('client.edit', $row['client']->id) }}" class="font-medium hover:text-purple-600 hover:underline">{{ $row['client']->name }}</a>
+                                <a href="{{ route('client.edit', $row['client']->id) }}" class="font-medium hover:text-brand hover:underline">{{ $row['client']->name }}</a>
                             @else
                                 <span class="text-gray-400">{{ $row['client']->name }}</span>
                             @endif
                         </td>
-                        <td class="px-4 py-2 whitespace-nowrap"><a href="tel:{{ $row['client']->phone }}" class="hover:text-purple-600">{{ $row['client']->phone_view }}</a></td>
+                        <td class="px-4 py-2 whitespace-nowrap"><a href="tel:{{ $row['client']->phone }}" class="hover:text-brand">{{ $row['client']->phone_view }}</a></td>
                         <td class="px-4 py-2">{{ $row['count'] }}</td>
                         <td class="px-4 py-2 whitespace-nowrap">{{ $row['oldest']->format('d.m.Y') }}</td>
                         <td class="px-4 py-2 font-semibold text-right text-red-600 whitespace-nowrap">{{ kopToRubView($row['debt']) }}</td>

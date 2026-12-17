@@ -13,7 +13,7 @@
     $hasError = $errors->has($name);
     $inputClasses = implode(' ', [
         'appearance-none p-2.5 rounded-sm border block w-full mt-1 text-sm form-input',
-        'focus:border-purple-400 focus:outline-none focus:shadow-outline-purple',
+        'focus:outline-none',
         $hasError ? 'border-red-500' : 'border-gray-300',
         $disabled ? 'text-gray-400 border-gray-200' : '',
     ]);

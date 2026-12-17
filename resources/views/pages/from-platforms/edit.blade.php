@@ -6,9 +6,9 @@
     <div>
         <x-ui.title.h-2 label="{{ $title }}" class="mt-6" />
         <div
-            class="px-4 py-3 mb-8 bg-white rounded-lg shadow-md"
+            class="panel mb-8 max-w-4xl p-5 sm:p-7"
         >
-            <form action="{{ route('fromPlatform.update', $fromPlatform->id) }}" method="POST">
+            <form action="{{ route('fromPlatform.update', $fromPlatform->id) }}" method="POST" class="entry-form">
                 @csrf
                 @method('patch')
                 <x-ui.form.input label="ID" placeholder="ID" type="text" name="id" class="mb-4" value="{{ $fromPlatform->id }}" disabled />

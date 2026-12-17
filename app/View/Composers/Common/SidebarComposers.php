@@ -6,45 +6,13 @@ use Illuminate\View\View;
 
 class SidebarComposers
 {
-    /**
-     * Create a new profile composer.
-     */
-    public function __construct() {}
-
-    /**
-     * Bind data to the view.
-     */
     public function compose(View $view): void
     {
         $view->with('menu', [
-            [
-                'name' => 'Главная',
-                'icon' => 'bi bi-house',
-                'href' => route('dashboard.index'),
-            ],
-            [
-                'name' => 'Заказы',
-                'icon' => 'bi bi-cart',
-                'href' => route('order.index'),
-            ],
-            [
-                'name' => 'Календарь',
-                'icon' => 'bi bi-calendar3',
-                'href' => route('order.calendar'),
-            ],
-            [
-                'name' => 'Клиенты',
-                'icon' => 'bi bi-people',
-                'href' => route('client.index'),
-            ]
-        ]);
-
-        $view->with('adminMenu', [
-            [
-                'name' => 'Настройки',
-                'icon' => 'bi bi-nut',
-                'href' => route('settings.index'),
-            ],
+            ['name' => 'Главная', 'icon' => 'bi-grid', 'href' => route('dashboard.index'), 'routes' => ['dashboard.index']],
+            ['name' => 'Заказы', 'icon' => 'bi-bag', 'href' => route('order.index'), 'routes' => ['order.index', 'order.create', 'order.edit']],
+            ['name' => 'Календарь', 'icon' => 'bi-calendar3', 'href' => route('order.calendar'), 'routes' => ['order.calendar']],
+            ['name' => 'Клиенты', 'icon' => 'bi-people', 'href' => route('client.index'), 'routes' => ['client.*']],
         ]);
     }
 }
