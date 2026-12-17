@@ -41,11 +41,6 @@ class SidebarComposers
 
         $view->with('adminMenu', [
             [
-                'name' => 'Розыгрыши',
-                'icon' => 'bi bi-gift',
-                'href' => route('giveaway.index'),
-            ],
-            [
                 'name' => 'Настройки',
                 'icon' => 'bi bi-nut',
                 'href' => route('settings.index'),

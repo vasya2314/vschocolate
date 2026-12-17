@@ -129,17 +129,6 @@
                 </div>
             </div>
 
-            <div class="w-full">
-                <div class="px-4 py-3 bg-white rounded-lg shadow-md h-full flex flex-col">
-                    <x-ui.title.h-3 label="ВК: розыгрыши"/>
-                    <form action="{{ route('settings.saveVkSettings') }}" method="POST" class="flex flex-col justify-end">
-                        @csrf
-                        <x-ui.form.input label="Сервисный ключ приложения" placeholder="{{ $hasVkServiceToken ? 'Сохранён — введите новый, чтобы заменить' : 'Из настроек приложения на id.vk.com' }}" type="password" name="vk_service_token" value=""/>
-                        <x-ui.form.button label="Сохранить" type="submit" class="mt-4" />
-                    </form>
-                </div>
-            </div>
-
         </div>
     </div>
 </x-layouts.main>

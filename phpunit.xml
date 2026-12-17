@@ -21,7 +21,6 @@
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
-        <env name="VK_REQUEST_DELAY_MS" value="0"/>
         <env name="CACHE_STORE" value="array"/>
         <!--
             Отдельная MySQL-база для тестов (контейнер db). Тесты ПЕРЕСОЗДАЮТ её схему (migrate:fresh).
