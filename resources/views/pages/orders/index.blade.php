@@ -15,7 +15,7 @@
         </div>
     </div>
     @if($orders->isNotEmpty())
-        <div class="records mt-5">
+        <div class="records orders-table mt-5">
             <div class="w-full overflow-x-auto">
                 <table class="w-full">
                     <thead>
