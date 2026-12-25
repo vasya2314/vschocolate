@@ -278,30 +278,19 @@ describe('стоимость доставки', function () {
             ->and($order->debt)->toBe(0);
     });
 
-    test('колонка доставки скрыта, когда доставка не указана ни у одного заказа', function () {
-        Order::factory()->for($this->client)->create(['delivery_cost' => null]);
-
-        $response = $this->get(route('order.index'))->assertOk();
-        expect(responseXPath($response)->query('//th[normalize-space()="Доставка"] | //td[@data-label="Доставка"]'))
-            ->toHaveCount(0);
-    });
-
-    test('в смешанном списке ячейка заказа без доставки остаётся пустой', function (int $cost, string $expected) {
-        $without = Order::factory()->for($this->client)->create(['delivery_cost' => null]);
-        $with = Order::factory()->for($this->client)->create(['delivery_cost' => $cost]);
+    test('в списке всегда есть колонка доставки, без доставки показан ноль', function (?int $cost, string $expected) {
+        Order::factory()->for($this->client)->create(['delivery_cost' => $cost]);
 
         $response = $this->get(route('order.index'))->assertOk()
             ->assertSeeTextInOrder(['Сумма', 'Доставка', 'Статус']);
-        $xpath = responseXPath($response);
-        $cells = $xpath->query('//td[@data-label="Доставка"]');
-        $value = fn (Order $order) => $xpath->evaluate(
-            "normalize-space(//tr[td[@data-label='ID' and normalize-space()='{$order->id}']]/td[@data-label='Доставка'])"
-        );
+        $value = responseXPath($response)->evaluate('normalize-space(//td[@data-label="Доставка"])');
 
-        expect($cells)->toHaveCount(2)
-            ->and($value($without))->toBe('')
-            ->and($value($with))->toBe($expected);
-    })->with([[0, rub('0 ₽')], [35_000, rub('350 ₽')]]);
+        expect($value)->toBe($expected);
+    })->with([
+        'без доставки' => [null, rub('0 ₽')],
+        'бесплатная доставка' => [0, rub('0 ₽')],
+        'платная доставка' => [35_000, rub('350 ₽')],
+    ]);
 
     test('после ошибки в форме остаются введённые рубли', function () {
         $data = ($this->orderData)(['delivery_cost' => '1 200', 'amount_payed' => '15 000']);
