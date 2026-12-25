@@ -107,6 +107,7 @@ describe('создание', function () {
         expect($order->client_id)->toBe($this->client->id)
             ->and($order->amount_total)->toBe(1_234_500)
             ->and($order->amount_payed)->toBe(500_000)
+            ->and($order->delivery_cost)->toBeNull()
             ->and($order->date_issue)->toBe('2026-11-27 12:00:00')
             ->and($order->products->pluck('id')->all())->toBe([$this->product->id]);
     });
@@ -230,4 +231,121 @@ describe('быстрая смена статуса', function () {
         $this->patchJson(route('order.updateStatus', $order->id), ['status' => Order::STATUS_COMPLETE])
             ->assertNotFound();
     });
+});
+
+describe('стоимость доставки', function () {
+    test('можно указать, изменить и убрать доставку', function () {
+        $this->get(route('order.create'))->assertOk()->assertSee('Стоимость доставки');
+
+        $this->post(route('order.store'), ($this->orderData)(['delivery_cost' => '1 200']))
+            ->assertSessionHasNoErrors();
+
+        $order = Order::sole();
+        expect($order->delivery_cost)->toBe(120_000)
+            ->and($order->amount_total)->toBe(1_234_500)
+            ->and($order->debt)->toBe(734_500);
+
+        $this->get(route('order.edit', $order))->assertOk()->assertSee('value="1200"', false);
+        $this->get(route('order.index'))->assertOk()->assertSee(rub('1 200'));
+
+        $this->patch(route('order.update', $order), ['delivery_cost' => '350'])
+            ->assertSessionHasNoErrors();
+        expect($order->refresh()->delivery_cost)->toBe(35_000);
+
+        $this->patch(route('order.update', $order), ['description' => 'Утром'])
+            ->assertSessionHasNoErrors();
+        expect($order->refresh()->delivery_cost)->toBe(35_000);
+
+        $this->patch(route('order.update', $order), ['delivery_cost' => ''])
+            ->assertSessionHasNoErrors();
+        expect($order->refresh()->delivery_cost)->toBeNull()
+            ->and($order->amount_total)->toBe(1_234_500)
+            ->and($order->debt)->toBe(734_500);
+    });
+
+    test('доставка не увеличивает допустимую оплату и не меняет долг', function () {
+        $amounts = ['amount_total' => '1 000', 'delivery_cost' => '250', 'amount_payed' => '1 250'];
+        $this->post(route('order.store'), ($this->orderData)($amounts))->assertSessionHasErrors('amount_payed');
+
+        $amounts['amount_payed'] = '1 000';
+        $this->post(route('order.store'), ($this->orderData)($amounts))->assertSessionHasNoErrors();
+        $order = Order::sole();
+        $this->get(route('order.edit', $order))->assertSee('value="1000"', false);
+        $this->patch(route('order.update', $order), $amounts)->assertSessionHasNoErrors();
+        $this->patch(route('order.update', $order), ['delivery_cost' => '2 500'])->assertSessionHasNoErrors();
+        expect($order->refresh()->amount_total)->toBe(100_000)
+            ->and($order->amount_payed)->toBe(100_000)
+            ->and($order->debt)->toBe(0);
+    });
+
+    test('колонка доставки скрыта, когда доставка не указана ни у одного заказа', function () {
+        Order::factory()->for($this->client)->create(['delivery_cost' => null]);
+
+        $response = $this->get(route('order.index'))->assertOk();
+        expect(responseXPath($response)->query('//th[normalize-space()="Доставка"] | //td[@data-label="Доставка"]'))
+            ->toHaveCount(0);
+    });
+
+    test('в смешанном списке ячейка заказа без доставки остаётся пустой', function (int $cost, string $expected) {
+        $without = Order::factory()->for($this->client)->create(['delivery_cost' => null]);
+        $with = Order::factory()->for($this->client)->create(['delivery_cost' => $cost]);
+
+        $response = $this->get(route('order.index'))->assertOk()
+            ->assertSeeTextInOrder(['Сумма', 'Доставка', 'Статус']);
+        $xpath = responseXPath($response);
+        $cells = $xpath->query('//td[@data-label="Доставка"]');
+        $value = fn (Order $order) => $xpath->evaluate(
+            "normalize-space(//tr[td[@data-label='ID' and normalize-space()='{$order->id}']]/td[@data-label='Доставка'])"
+        );
+
+        expect($cells)->toHaveCount(2)
+            ->and($value($without))->toBe('')
+            ->and($value($with))->toBe($expected);
+    })->with([[0, rub('0 ₽')], [35_000, rub('350 ₽')]]);
+
+    test('после ошибки в форме остаются введённые рубли', function () {
+        $data = ($this->orderData)(['delivery_cost' => '1 200', 'amount_payed' => '15 000']);
+        $this->post(route('order.store'), $data)
+            ->assertSessionHasErrors('amount_payed')
+            ->assertSessionHasInput('delivery_cost', '1 200')
+            ->assertSessionHasInput('amount_total', '12 345');
+
+        $this->get(route('order.create'))->assertOk()->assertSee('value="1 200"', false);
+    });
+
+    test('при изменении только оплаты проверяется сохранённая сумма без доставки', function () {
+        $order = Order::factory()->for($this->client)->create([
+            'amount_total' => 100_000, 'amount_payed' => 0, 'delivery_cost' => 35_000,
+        ]);
+
+        $this->patch(route('order.update', $order), ['amount_payed' => '1 350'])
+            ->assertSessionHasErrors('amount_payed');
+        $this->patch(route('order.update', $order), ['amount_payed' => '1 000'])
+            ->assertSessionHasNoErrors();
+
+        expect($order->refresh()->debt)->toBe(0)
+            ->and($order->delivery_cost)->toBe(35_000);
+    });
+
+    test('сохраняет необязательную стоимость в копейках', function (string $input, ?int $cost) {
+        $this->post(route('order.store'), ($this->orderData)(['delivery_cost' => $input]))
+            ->assertSessionHasNoErrors();
+        expect(Order::sole()->delivery_cost)->toBe($cost);
+    })->with([['', null], ['0', 0], [rub('1 200'), 120_000]]);
+
+    test('отклоняет некорректную стоимость', function (mixed $cost) {
+        $this->post(route('order.store'), ($this->orderData)(['delivery_cost' => $cost]))
+            ->assertSessionHasErrors('delivery_cost');
+
+        $order = Order::factory()->for($this->client)->create();
+        $this->patch(route('order.update', $order), ['delivery_cost' => $cost])
+            ->assertSessionHasErrors('delivery_cost');
+    })->with([
+        'отрицательная' => ['-1'],
+        'дробная' => ['12.3'],
+        'текст' => ['abc'],
+        'переполнение' => [(string) PHP_INT_MAX],
+        'логическое значение' => [true],
+        'массив' => [[1]],
+    ]);
 });

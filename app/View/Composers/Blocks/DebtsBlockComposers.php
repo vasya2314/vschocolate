@@ -26,6 +26,7 @@ class DebtsBlockComposers
                 'client' => $orders->first()->client,
                 'count' => $orders->count(),
                 'debt' => $orders->sum('debt'),
+                'delivery_cost' => Order::deliverySum($orders),
                 'oldest' => Carbon::parse($orders->min('date_issue')),
             ])
             ->filter(fn (array $row) => $row['client'] !== null)
@@ -34,15 +35,17 @@ class DebtsBlockComposers
 
         $expected = Order::whereIn('status', [Order::STATUS_ACCEPT, Order::STATUS_PROGRESS])
             ->underpaid()
-            ->get(['amount_total', 'amount_payed']);
+            ->get(['amount_total', 'amount_payed', 'delivery_cost']);
 
         $view->with([
             'totalDebt' => $debtors->sum('debt'),
+            'totalDelivery' => Order::deliverySum($debtors),
             'debtOrders' => $debtors->sum('count'),
             'debtorsCount' => $debtors->count(),
             'rows' => $debtors->take(self::LIMIT),
             'hidden' => max(0, $debtors->count() - self::LIMIT),
             'expectedDebt' => $expected->sum('debt'),
+            'expectedDelivery' => Order::deliverySum($expected),
             'expectedOrders' => $expected->count(),
         ]);
     }

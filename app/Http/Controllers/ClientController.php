@@ -123,13 +123,14 @@ class ClientController extends Controller
      */
     private function getClientStats(Client $client): array
     {
-        $orders = $client->orders()->get(['status', 'amount_total', 'amount_payed', 'date_issue']);
+        $orders = $client->orders()->get(['status', 'amount_total', 'amount_payed', 'delivery_cost', 'date_issue']);
         $active = $orders->where('status', '!=', Order::STATUS_CANCELED);
 
         return [
             'total_count' => $orders->count(),
             'active_count' => $active->count(),
             'canceled_count' => $orders->count() - $active->count(),
+            'delivery_cost' => Order::deliverySum($active),
             'amount_total' => (int) $active->sum('amount_total'),
             'amount_payed' => (int) $active->sum('amount_payed'),
             'debt' => (int) $active->sum('debt'),

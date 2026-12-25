@@ -10,67 +10,35 @@ class PrepareMessageAction
 {
     public function handle(int $days): string
     {
-        $message = "";
+        $from = Carbon::today();
+        $orders = Order::with('products')
+            ->whereBetween('date_issue', [$from->toDateString(), $from->copy()->addDays($days)->toDateString()])
+            ->orderBy('date_issue')
+            ->get();
 
-        $now = Carbon::now();
-        $nowString = $now->toDateString();
-
-        $nowPlusString = $now->addDays($days)->toDateString();
-
-        $data = Order::with(['client', 'products'])
-            ->whereBetween('date_issue', [$nowString, $nowPlusString])
-            ->orderBy('date_issue', 'ASC')
-            ->get()
-            ->mapToGroups(function ($item) {
-                $carbonDate = Carbon::parse($item->date_issue);
-                $carbonDateString = $carbonDate->format('d.m.Y');
-
-                return [$carbonDateString => $item];
-            });
-
-        if($data->isEmpty())
-        {
-            $message = "Заказов к выдаче не найдено :(";
-        } else {
-            foreach ($data as $date => $row)
-            {
-                $message .= "<b>" . $date . ":" . "</b>\n";
-
-                if($row->isEmpty())
-                {
-                    $message .= "Заказов не найдено :( \n";
-                } else {
-                    foreach($row as $order)
-                    {
-                        $message .= "🛒 | Заказ №" . $order->id . " (" . $this->getProducts($order->products) . ") \n";
-                        $message .= "Сумма: " . kopToRubView($order->amount_total) . ". (оплачено: " . kopToRubView($order->amount_payed) . ")" . "\n";
-                        $message .= "Статус: " . $order->status_view . "\n";
-
-                        if($row->last() !== $order) $message .= "\n";
-                    }
-                }
-
-                if($data->last() !== $row)
-                {
-                    $message .= "—————————————\n";
-                }
-            }
+        if ($orders->isEmpty()) {
+            return 'Заказов к выдаче не найдено :(';
         }
 
-        return $message;
+        return $orders
+            ->groupBy(fn (Order $order) => Carbon::parse($order->date_issue)->format('d.m.Y'))
+            ->map(function (Collection $orders, string $date) {
+                $messages = $orders->map(fn (Order $order) => $this->formatOrder($order));
+
+                return "<b>{$date}:</b>\n" . $messages->implode("\n\n");
+            })
+            ->implode("\n—————————————\n");
     }
 
-    private function getProducts(Collection $products): string
+    private function formatOrder(Order $order): string
     {
-        $result = [];
+        $products = $order->products->implode('name', ', ');
 
-        if($products->isNotEmpty())
-        {
-            foreach ($products as $product) $result[] = $product->name;
-
-            return implode(', ', $result);
-        }
-
-        return '';
+        return implode("\n", array_filter([
+            "🛒 | Заказ №{$order->id} ({$products})",
+            "Сумма: {$order->amount_total_view}. (оплачено: {$order->amount_payed_view})",
+            deliveryLabel($order->delivery_cost),
+            "Статус: {$order->status_view}",
+        ]));
     }
 }

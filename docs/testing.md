@@ -54,12 +54,12 @@ docker exec -w /var/www project_app vendor/bin/pest --filter "календар" 
 
 | Файл | Что проверяет |
 |---|---|
-| `Unit/MoneyHelpersTest` | `rubToKop`, `kopToRub`, `kopToRubView`, `kopToRubShort` |
-| `Unit/OrderModelTest` | долг заказа, приведение сумм к `int`, названия и цвета статусов |
+| `Unit/MoneyHelpersTest` | `rubToKop`, `kopToRub`, `kopToRubView`, `kopToRubShort`, `deliveryLabel` |
+| `Unit/OrderModelTest` | долг заказа, сумма доставок, приведение сумм к `int`, названия и цвета статусов |
 | `Unit/Rules/*` | правила `EqualsAmount` и `InWhitelist` |
 | `Feature/AuthTest` | вход/выход, редиректы гостя, команда создания супер-админа, доступ к админ-разделам |
-| `Feature/OrderTest` | список: сортировка, фильтры (статус, товар, даты); создание (в т. ч. с новым клиентом), валидация сумм, редактирование, мягкое удаление, AJAX-смена статуса |
-| `Feature/OrderCalendarTest` | сетка месяца и недели, сумма дня без отмен, навигация, заказы удалённых клиентов |
+| `Feature/OrderTest` | список: сортировка, фильтры (статус, товар, даты); создание (в т. ч. с новым клиентом), валидация сумм, отдельная стоимость доставки, редактирование, мягкое удаление, AJAX-смена статуса |
+| `Feature/OrderCalendarTest` | сетка месяца и недели, сумма дня и доставка без отмен, доставка в сетке и мобильном списке, навигация, заказы удалённых клиентов |
 | `Feature/ClientTest` | CRUD клиентов, нормализация телефона, поиск по телефону, статистика карточки |
 | `Feature/Dashboard/*` | все блоки главной на заранее известных данных: плашки и изменения к прошлому месяцу, выручка за год, источники, товары, повторные клиенты, дни недели, долги |
 | `Feature/TgOrdersNotificationTest` | утреннее сообщение в Telegram (через `Http::fake`), выключенные уведомления, ошибка API пишется в лог, расписание |
@@ -67,6 +67,7 @@ docker exec -w /var/www project_app vendor/bin/pest --filter "календар" 
 
 ## Хелперы
 
+- `responseXPath($response)` в `tests/Pest.php` помогает проверять отдельные ячейки таблицы и карточки календаря.
 - `$this->actingAsUser()`, `$this->actingAsSuperAdmin()` — в `tests/TestCase.php`.
 - `composeBlock('stats', ['from' => ..., 'to' => ...])` — в `tests/Pest.php`: отрисовывает блок главной
   и возвращает данные его view composer.

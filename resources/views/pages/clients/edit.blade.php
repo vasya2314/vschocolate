@@ -2,7 +2,7 @@
     $title = "Карточка клиента";
     $cards = [
         ['name' => 'Заказов', 'value' => $stats['active_count'] . ($stats['canceled_count'] ? ' (+' . $stats['canceled_count'] . ' отм.)' : ''), 'icon' => 'bi bi-cart2', 'classes' => 'text-blue-500 bg-blue-100'],
-        ['name' => 'Сумма заказов', 'value' => kopToRubView($stats['amount_total']), 'icon' => 'bi bi-cash', 'classes' => 'text-green-500 bg-green-100'],
+        ['name' => 'Сумма заказов', 'delivery_cost' => $stats['delivery_cost'], 'value' => kopToRubView($stats['amount_total']), 'icon' => 'bi bi-cash', 'classes' => 'text-green-500 bg-green-100'],
         ['name' => 'Средний чек', 'value' => kopToRubView($stats['average']), 'icon' => 'bi bi-receipt', 'classes' => 'text-teal-500 bg-teal-100'],
         ['name' => 'Долг', 'value' => kopToRubView($stats['debt']), 'icon' => 'bi bi-exclamation-circle', 'classes' => $stats['debt'] > 0 ? 'text-red-500 bg-red-100' : 'text-gray-500 bg-gray-100'],
     ];
@@ -35,6 +35,7 @@
                     <div>
                         <p class="mb-2 text-sm font-medium text-gray-600">{{ $card['name'] }}</p>
                         <p class="text-lg font-semibold text-gray-700">{{ $card['value'] }}</p>
+                        <x-orders.delivery :cost="$card['delivery_cost'] ?? null" class="text-xs text-gray-500" />
                     </div>
                 </div>
             @endforeach
@@ -81,7 +82,10 @@
                                 <td class="px-4 py-3 text-sm min-w-[200px]">
                                     {{ $order->products->pluck('name')->implode(', ') ?: '-' }}
                                 </td>
-                                <td class="px-4 py-3 text-sm whitespace-nowrap">{{ $order->amount_total_view }}</td>
+                                <td class="px-4 py-3 text-sm whitespace-nowrap">
+                                    {{ $order->amount_total_view }}
+                                    <x-orders.delivery :cost="$order->delivery_cost" class="text-xs text-gray-500" />
+                                </td>
                                 <td class="px-4 py-3 text-sm whitespace-nowrap {{ $order->debt > 0 && $order->status !== \App\Models\Order::STATUS_CANCELED ? 'text-red-600' : '' }}">
                                     {{ $order->amount_payed_view }}
                                 </td>

@@ -44,6 +44,7 @@ class Order extends Model
         'client_id',
         'description',
         'amount_total',
+        'delivery_cost',
         'amount_payed',
         'status'
     ];
@@ -51,6 +52,7 @@ class Order extends Model
     /** Суммы хранятся в целых копейках */
     protected $casts = [
         'amount_total' => 'integer',
+        'delivery_cost' => 'integer',
         'amount_payed' => 'integer',
     ];
 
@@ -68,9 +70,33 @@ class Order extends Model
         return self::STATUSES;
     }
 
+    /**
+     * Как SUM в SQL, сохраняет разницу между отсутствием доставки и бесплатной доставкой.
+     *
+     * @param iterable<Order|array{delivery_cost: ?int}> $rows Заказы или итоги по группам.
+     */
+    public static function deliverySum(iterable $rows): ?int
+    {
+        $sum = null;
+
+        foreach ($rows as $row) {
+            $cost = $row['delivery_cost'];
+            if ($cost !== null) {
+                $sum = ($sum ?? 0) + $cost;
+            }
+        }
+
+        return $sum;
+    }
+
     public function getDateIssueViewAttribute(): null|string
     {
         return Carbon::createFromFormat('Y-m-d H:i:s', $this->date_issue)->format('d.m.Y H:i');
+    }
+
+    public function getDeliveryCostViewAttribute(): ?string
+    {
+        return $this->delivery_cost === null ? null : kopToRubView($this->delivery_cost);
     }
 
     public function getAmountTotalViewAttribute(): null|string

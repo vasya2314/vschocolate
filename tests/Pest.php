@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /*
@@ -30,4 +31,13 @@ function composeBlock(string $name, array $data = []): array
 function rub(string $amount): string
 {
     return str_replace(' ', NBSP, $amount);
+}
+
+/** Для проверки разметки используем DOMDocument с кодировкой из meta charset страницы. */
+function responseXPath(TestResponse $response): DOMXPath
+{
+    $document = new DOMDocument();
+    $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+
+    return new DOMXPath($document);
 }

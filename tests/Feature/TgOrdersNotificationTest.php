@@ -25,7 +25,13 @@ beforeEach(function () {
 });
 
 test('отправляет заказы на сегодня и два следующих дня', function () {
-    $today = Order::factory()->create(['date_issue' => '2026-11-18 15:00:00', 'amount_total' => 730_000, 'amount_payed' => 300_000, 'status' => Order::STATUS_ACCEPT]);
+    $today = Order::factory()->create([
+        'date_issue' => '2026-11-18 15:00:00',
+        'amount_total' => 730_000,
+        'amount_payed' => 300_000,
+        'delivery_cost' => 35_000,
+        'status' => Order::STATUS_ACCEPT,
+    ]);
     $today->products()->attach(Product::factory()->create(['name' => 'Трюфели']));
     $dayAfter = Order::factory()->create(['date_issue' => '2026-11-20 10:00:00']);
     $tooLate = Order::factory()->create(['date_issue' => '2026-11-21 10:00:00']);
@@ -44,6 +50,8 @@ test('отправляет заказы на сегодня и два следу
             && str_contains($text, '<b>18.11.2026:</b>')
             && str_contains($text, "Заказ №{$today->id} (Трюфели)")
             && str_contains($text, 'Сумма: ' . rub('7 300 ₽') . '. (оплачено: ' . rub('3 000 ₽') . ')')
+            && substr_count($text, 'Доставка ') === 1
+            && str_contains($text, 'Доставка ' . rub('350 ₽'))
             && str_contains($text, 'Статус: Принят')
             && str_contains($text, "Заказ №{$dayAfter->id}")
             && !str_contains($text, "Заказ №{$tooLate->id}")

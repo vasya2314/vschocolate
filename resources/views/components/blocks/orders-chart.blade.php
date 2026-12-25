@@ -4,6 +4,7 @@
         <p class="text-sm text-gray-500">
             Всего: <span class="font-semibold text-gray-700">{{ $totalCount }}</span>
             на <span class="font-semibold text-gray-700">{{ $totalSum }}</span>
+            <x-orders.delivery :cost="$totalDelivery" />
         </p>
     </div>
 
@@ -68,7 +69,7 @@
                             class="relative flex items-end justify-center flex-1 h-full cursor-pointer"
                             data-day="{{ $i }}" role="link" tabindex="0"
                             @keydown.enter="window.location.href = @js($day['url'])"
-                            aria-label="{{ $day['label'] }}: {{ $day['count'] }} зак., {{ $day['sum'] }}"
+                            aria-label="{{ $day['label'] }}: {{ $day['count'] }} зак., {{ $day['sum'] }}{{ deliveryLabel($day['delivery_cost'], ' · ') }}"
                             {{-- Наведение — только настоящей мышью: на таче браузер эмулирует mouseenter при тапе/скролле --}}
                             @pointerenter="if ($event.pointerType === 'mouse') active = {{ $i }}"
                             @pointerdown="pointer = $event.pointerType"
@@ -91,6 +92,7 @@
                                 <div class="font-semibold">{{ $day['label'] }}</div>
                                 <div>Заказов: {{ $day['count'] }}</div>
                                 <div>Сумма: {{ $day['sum'] }}</div>
+                                <x-orders.delivery :cost="$day['delivery_cost']" />
                                 <div class="mt-1 text-gray-300" x-text="pointer === 'mouse' ? 'Клик — открыть заказы' : 'Нажмите ещё раз — открыть заказы'"></div>
                             </div>
                         </div>

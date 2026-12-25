@@ -2,10 +2,9 @@
 
 namespace App\Http\Requests\Order;
 
+use App\Http\Requests\Order\Concerns\PreparesAmounts;
 use App\Models\Order;
 use App\Models\Product;
-use App\Rules\EqualsAmount;
-use App\Http\Requests\Order\Concerns\PreparesAmounts;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateRequest extends FormRequest
@@ -31,14 +30,7 @@ class UpdateRequest extends FormRequest
             'status' => 'sometimes|required|in:' . implode(',', Order::getAllStatuses()),
             'date_issue' => 'sometimes|required|date',
             'description' => 'sometimes|required|string',
-            'amount_total' => 'sometimes|required|integer|min:0',
-            'amount_payed' => [
-                'sometimes',
-                'required',
-                'integer',
-                'min:0',
-                new EqualsAmount($this->input('amount_total') ?? 0),
-            ],
+            ...$this->amountRules($this->route('order')),
             'product_ids' => [
                 'sometimes',
                 'required',
@@ -59,15 +51,9 @@ class UpdateRequest extends FormRequest
         return [
             'date_issue' => 'дата выдачи',
             'description' => 'описание',
-            'amount_total' => 'общая сумма',
-            'amount_payed' => 'оплаченная сумма',
+            ...self::AMOUNT_ATTRIBUTES,
             'status' => 'статус',
             'product_ids' => 'товары',
         ];
-    }
-
-    protected function prepareForValidation(): void
-    {
-        $this->prepareAmounts('amount_total', 'amount_payed');
     }
 }

@@ -190,7 +190,8 @@ class OrderController extends Controller
                 'is_today' => $key === $today,
                 'is_weekend' => $day->isWeekend(),
                 'orders' => $dayOrders,
-                'sum' => kopToRubView((int) round($active->sum('amount_total'))),
+                'delivery_cost' => Order::deliverySum($active),
+                'sum' => kopToRubView($active->sum('amount_total')),
             ];
         }
 

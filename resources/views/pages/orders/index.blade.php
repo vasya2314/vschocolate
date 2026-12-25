@@ -1,5 +1,6 @@
 @php
     $title = "Заказы";
+    $showDelivery = $orders->getCollection()->contains(fn ($order) => $order->delivery_cost !== null);
 @endphp
 
 <x-layouts.main title="{{ $title }}">
@@ -27,6 +28,9 @@
                         <th class="px-4 py-3">Клиент</th>
                         <th class="px-4 py-3">Товары</th>
                         <th class="px-4 py-3">Сумма</th>
+                        @if($showDelivery)
+                            <th class="px-4 py-3">Доставка</th>
+                        @endif
                         <th class="px-4 py-3">Статус</th>
                         <th class="px-4 py-3">Создано</th>
                         <th class="px-4 py-3">Действия</th>
@@ -68,6 +72,11 @@
                                     <p class="mt-1 text-xs font-medium text-gray-500">Оплачено {{ $order->amount_payed_view }}</p>
                                 </div>
                             </td>
+                            @if($showDelivery)
+                                <td data-label="Доставка" class="px-4 py-3 text-sm whitespace-nowrap">
+                                    {{ $order->delivery_cost_view }}
+                                </td>
+                            @endif
                             <td data-label="Статус" class="px-4 py-3 text-xs whitespace-nowrap">
                                 <x-orders.status :order="$order" />
                             </td>

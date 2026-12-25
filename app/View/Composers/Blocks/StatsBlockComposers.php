@@ -36,6 +36,7 @@ class StatsBlockComposers
                 'classes' => 'text-emerald-800 bg-emerald-100',
                 'icon' => 'bi bi-wallet2',
                 'value' => kopToRubView($cur['completed_sum']),
+                'delivery_cost' => $cur['completed_delivery'],
                 'delta' => $this->percentDelta($cur['completed_sum'], $prev['completed_sum'], kopToRubView($prev['completed_sum']), $prevLabel),
             ],
             [
@@ -74,8 +75,9 @@ class StatsBlockComposers
      */
     private function metrics(Carbon $from, Carbon $to): array
     {
-        $orders = Order::issuedBetween($from, $to)->get(['status', 'amount_total']);
+        $orders = Order::issuedBetween($from, $to)->get(['status', 'amount_total', 'delivery_cost']);
         $active = $orders->where('status', '!=', Order::STATUS_CANCELED);
+        $completed = $orders->where('status', Order::STATUS_COMPLETE);
 
         $total = $orders->count();
         $canceled = $total - $active->count();
@@ -86,7 +88,8 @@ class StatsBlockComposers
             'canceled' => $canceled,
             'active' => $active->count(),
             'pending' => $orders->whereIn('status', [Order::STATUS_ACCEPT, Order::STATUS_PROGRESS])->count(),
-            'completed_sum' => (int) $orders->where('status', Order::STATUS_COMPLETE)->sum('amount_total'),
+            'completed_sum' => (int) $completed->sum('amount_total'),
+            'completed_delivery' => Order::deliverySum($completed),
             'avg_check' => (int) round($active->avg('amount_total') ?? 0),
             'cancel_share' => $total > 0 ? $canceled / $total * 100 : 0.0,
         ];

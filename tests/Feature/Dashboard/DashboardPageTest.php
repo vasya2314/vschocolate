@@ -8,11 +8,15 @@ beforeEach(function () {
 });
 
 test('главная открывается за текущий месяц со всеми блоками', function () {
-    Order::factory()->count(3)->create();
+    Order::factory()->status(Order::STATUS_COMPLETE)->create([
+        'date_issue' => '2026-11-18 10:00:00',
+        'delivery_cost' => 35_000,
+    ]);
 
     $this->get(route('dashboard.index'))
         ->assertOk()
         ->assertViewHas('month', '2026-11')
+        ->assertSee('Доставка ' . rub('350 ₽'))
         ->assertSeeInOrder([
             'Новых клиентов', 'Средний чек', 'Доля отмен',
             'Заказы по дням', 'Выручка по месяцам, 2026',

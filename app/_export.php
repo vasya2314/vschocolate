@@ -50,3 +50,12 @@ if (!function_exists('kopToRubShort'))
         return number_format($rub, 0, ',', NBSP) . NBSP . '₽';
     }
 }
+
+if (!function_exists('deliveryLabel'))
+{
+    /** Подпись доставки для карточек, подсказок и уведомлений. */
+    function deliveryLabel(?int $cost, string $prefix = ''): string
+    {
+        return $cost === null ? '' : $prefix . 'Доставка ' . kopToRubView($cost);
+    }
+}

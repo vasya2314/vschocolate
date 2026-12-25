@@ -4,6 +4,7 @@
         <h4 class="text-lg font-bold tracking-tight">Выручка по месяцам, {{ $year }}</h4>
         <p class="text-sm text-gray-500">
             За год: <span class="font-semibold text-gray-700">{{ kopToRubView($yearSum) }}</span>
+            <x-orders.delivery :cost="$totalDelivery" />
         </p>
     </div>
 
@@ -41,7 +42,7 @@
                         <a
                             href="{{ $month['url'] }}"
                             class="relative flex items-end justify-center flex-1 h-full"
-                            aria-label="{{ $month['label'] }}: {{ kopToRubView($month['sum']) }}, заказов {{ $month['count'] }}"
+                            aria-label="{{ $month['label'] }}: {{ kopToRubView($month['sum']) }}, заказов {{ $month['count'] }}{{ deliveryLabel($month['delivery_cost'], ' · ') }}"
                             @pointerenter="if ($event.pointerType === 'mouse') active = {{ $i }}"
                             @pointerdown="pointer = $event.pointerType"
                             @click="if (pointer !== 'mouse' && active !== {{ $i }}) { $event.preventDefault(); active = {{ $i }} }"
@@ -58,6 +59,7 @@
                             >
                                 <div class="font-semibold">{{ \Illuminate\Support\Str::ucfirst($month['label']) }}</div>
                                 <div>Выручка: {{ kopToRubView($month['sum']) }}</div>
+                                <x-orders.delivery :cost="$month['delivery_cost']" />
                                 <div>Заказов: {{ $month['count'] }}</div>
                                 @unless($month['is_selected'])
                                     <div class="mt-1 text-gray-300" x-text="pointer === 'mouse' ? 'Клик — открыть месяц' : 'Нажмите ещё раз — открыть месяц'"></div>
