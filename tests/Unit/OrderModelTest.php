@@ -34,3 +34,15 @@ test('у каждого статуса есть название и цвет', f
     expect($order->status_view)->not->toBeEmpty()
         ->and($order->status_classes)->not->toBeEmpty();
 })->with(Order::getAllStatuses());
+
+test('сумма доставок отличает отсутствие доставки от бесплатной', function () {
+    $none = new Order(['delivery_cost' => null]);
+    $free = new Order(['delivery_cost' => 0]);
+    $paid = new Order(['delivery_cost' => '35000']);
+
+    expect(Order::deliverySum([]))->toBeNull()
+        ->and(Order::deliverySum([$none]))->toBeNull()
+        ->and(Order::deliverySum([$none, $free]))->toBe(0)
+        ->and(Order::deliverySum([$none, $free, $paid, $paid]))->toBe(70_000)
+        ->and($paid->delivery_cost)->toBe(35_000);
+});

@@ -8,7 +8,7 @@
     @else
         <div class="space-y-2.5">
             @foreach($days as $day)
-                <div class="flex items-center gap-3 text-sm" title="{{ $day['name'] }}: всего {{ $day['count'] }} заказов на {{ kopToRubView($day['sum']) }}">
+                <div class="flex items-center gap-3 text-sm" title="{{ $day['name'] }}: всего {{ $day['count'] }} заказов на {{ kopToRubView($day['sum']) }}{{ deliveryLabel($day['delivery_cost'], ' · ') }}">
                     <span class="w-6 shrink-0 {{ $day['is_weekend'] ? 'text-brand font-medium' : 'text-gray-500' }}">{{ $day['short'] }}</span>
                     <div class="flex-1 h-2 overflow-hidden bg-gray-100 rounded-full">
                         <div class="h-full bg-brand rounded-full" style="width: {{ $day['avg'] / $maxAvg * 100 }}%"></div>

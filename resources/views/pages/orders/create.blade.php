@@ -21,8 +21,7 @@
                 <h3 class="col-span-full border-t border-gray-200 pt-5 font-bold">Детали заказа</h3>
                 <x-ui.form.select label="Статус заказа" placeholder="Статус заказа" required="required" :options="$statuses" name="status" class="mb-4"/>
                 <x-ui.form.input label="Дата выдачи" placeholder="Дата выдачи" required="required" type="datetime-local" name="date_issue" class="mb-4" />
-                <x-ui.form.input label="Сумма заказа" placeholder="Сумма заказа" required="required" type="text" name="amount_total" class="mb-4" isAmount="true" />
-                <x-ui.form.input label="Оплаченная сумма заказа" placeholder="Оплаченная сумма заказа" required="required" type="text" name="amount_payed" class="mb-4" isAmount="true" />
+                <x-orders.amounts />
                 <x-ui.form.select label="Товары" required="required" :options="$products" name="product_ids" multiple class="mb-4 col-span-full"/>
                 <x-ui.form.textarea label="Описание заказа" placeholder="Описание заказа" required="required" name="description" class="mb-4 col-span-full" />
 

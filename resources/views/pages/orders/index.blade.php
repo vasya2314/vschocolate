@@ -27,6 +27,7 @@
                         <th class="px-4 py-3">Клиент</th>
                         <th class="px-4 py-3">Товары</th>
                         <th class="px-4 py-3">Сумма</th>
+                        <th class="px-4 py-3">Доставка</th>
                         <th class="px-4 py-3">Статус</th>
                         <th class="px-4 py-3">Создано</th>
                         <th class="px-4 py-3">Действия</th>
@@ -67,6 +68,9 @@
                                     {{ $order->amount_total_view }}
                                     <p class="mt-1 text-xs font-medium text-gray-500">Оплачено {{ $order->amount_payed_view }}</p>
                                 </div>
+                            </td>
+                            <td data-label="Доставка" class="px-4 py-3 text-sm whitespace-nowrap">
+                                {{ $order->delivery_cost_view ?? kopToRubView(0) }}
                             </td>
                             <td data-label="Статус" class="px-4 py-3 text-xs whitespace-nowrap">
                                 <x-orders.status :order="$order" />

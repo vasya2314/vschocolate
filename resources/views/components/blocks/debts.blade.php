@@ -9,11 +9,13 @@
         <div>
             <p class="text-sm text-gray-500">Не доплачено по выданным заказам</p>
             <p class="text-2xl font-semibold {{ $totalDebt > 0 ? 'text-red-600' : 'text-gray-700' }}">{{ kopToRubView($totalDebt) }}</p>
+            <x-orders.delivery :cost="$totalDelivery" class="text-xs text-gray-500" />
             <p class="text-xs text-gray-500">{{ $debtOrders }} зак. у {{ $debtorsCount }} {{ $debtorsCount % 10 === 1 && $debtorsCount % 100 !== 11 ? 'клиента' : 'клиентов' }}</p>
         </div>
         <div>
             <p class="text-sm text-gray-500">Ожидается доплата по невыданным</p>
             <p class="text-2xl font-semibold text-gray-700">{{ kopToRubView($expectedDebt) }}</p>
+            <x-orders.delivery :cost="$expectedDelivery" class="text-xs text-gray-500" />
             <p class="text-xs text-gray-500">{{ $expectedOrders }} зак. со статусом «Принят» или «Выполнен»</p>
         </div>
     </div>
@@ -41,7 +43,10 @@
                             @endif
                         </td>
                         <td class="px-4 py-2 whitespace-nowrap"><a href="tel:{{ $row['client']->phone }}" class="hover:text-brand">{{ $row['client']->phone_view }}</a></td>
-                        <td class="px-4 py-2">{{ $row['count'] }}</td>
+                        <td class="px-4 py-2">
+                            {{ $row['count'] }}
+                            <x-orders.delivery :cost="$row['delivery_cost']" class="text-xs text-gray-500" />
+                        </td>
                         <td class="px-4 py-2 whitespace-nowrap">{{ $row['oldest']->format('d.m.Y') }}</td>
                         <td class="px-4 py-2 font-semibold text-right text-red-600 whitespace-nowrap">{{ kopToRubView($row['debt']) }}</td>
                     </tr>

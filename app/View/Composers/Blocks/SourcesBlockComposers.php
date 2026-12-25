@@ -23,6 +23,8 @@ class SourcesBlockComposers
             ->withCount(['clients as new_clients_count' => fn ($query) => $query->withTrashed()->whereBetween('created_at', [$from, $to])])
             ->withCount(['orders as period_orders_count' => $periodOrders])
             ->withSum(['orders as period_revenue' => $periodOrders], 'amount_total')
+            ->withSum(['orders as period_delivery' => $periodOrders], 'delivery_cost')
+            ->withCasts(['period_delivery' => 'integer'])
             ->get();
 
         $totalRevenue = (int) $platforms->sum('period_revenue');
@@ -36,6 +38,7 @@ class SourcesBlockComposers
                 'clients' => $platform->new_clients_count,
                 'orders' => $platform->period_orders_count,
                 'revenue' => (int) $platform->period_revenue,
+                'delivery_cost' => $platform->period_delivery,
                 'share' => $totalRevenue > 0 ? (int) round($platform->period_revenue / $totalRevenue * 100) : 0,
             ]);
 

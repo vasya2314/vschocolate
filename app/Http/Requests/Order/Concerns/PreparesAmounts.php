@@ -2,22 +2,55 @@
 
 namespace App\Http\Requests\Order\Concerns;
 
-/**
- * Суммы из формы приходят в рублях строкой с пробелами («12 345»).
- * Перед валидацией переводим их в целые копейки. Если значение не целое число рублей,
- * оставляем как есть — его отклонит правило integer.
- */
+use App\Models\Order;
+use App\Rules\EqualsAmount;
+
 trait PreparesAmounts
 {
-    protected function prepareAmounts(string ...$fields): void
+    private const AMOUNT_ATTRIBUTES = [
+        'amount_total' => 'общая сумма',
+        'amount_payed' => 'оплаченная сумма',
+        'delivery_cost' => 'стоимость доставки',
+    ];
+
+    protected function amountRules(?Order $order = null): array
     {
-        foreach ($fields as $field) {
-            if (!$this->has($field)) continue;
+        $required = $order ? ['sometimes', 'required'] : ['required'];
+        $amount = ['bail', 'integer:strict', 'min:0'];
 
-            $raw = str_replace(' ', '', (string) $this->input($field));
-            $rub = filter_var($raw, FILTER_VALIDATE_INT);
+        return [
+            'amount_total' => [...$required, ...$amount],
+            'amount_payed' => [...$required, ...$amount, new EqualsAmount($order?->amount_total)],
+            'delivery_cost' => ['nullable', ...$amount],
+        ];
+    }
 
-            $this->merge([$field => $rub === false ? $raw : rubToKop($rub)]);
+    /** Переводим копию данных в копейки, чтобы после ошибки в форме остались рубли. */
+    public function validationData(): array
+    {
+        $data = parent::validationData();
+
+        foreach (array_keys(self::AMOUNT_ATTRIBUTES) as $field) {
+            if (isset($data[$field])) {
+                $data[$field] = $this->parseAmount($data[$field]);
+            }
         }
+
+        return $data;
+    }
+
+    /** Неверный ввод отклонит integer:strict. Предел защищает от переполнения при переводе в копейки. */
+    private function parseAmount(mixed $value): int|false
+    {
+        if (!is_string($value) && !is_int($value)) {
+            return false;
+        }
+
+        $rubles = filter_var(str_replace([' ', NBSP], '', (string) $value), FILTER_VALIDATE_INT);
+        if ($rubles === false || abs($rubles) > intdiv(PHP_INT_MAX, 100)) {
+            return false;
+        }
+
+        return rubToKop($rubles);
     }
 }

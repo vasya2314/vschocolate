@@ -18,7 +18,7 @@ class YearRevenueBlockComposers
 
         $byMonth = Order::notCanceled()
             ->issuedBetween($yearStart, $yearStart->copy()->endOfYear())
-            ->get(['date_issue', 'amount_total'])
+            ->get(['date_issue', 'amount_total', 'delivery_cost'])
             ->groupBy(fn (Order $order) => Carbon::parse($order->date_issue)->month);
 
         $currentMonth = Carbon::now()->format('Y-m');
@@ -30,6 +30,7 @@ class YearRevenueBlockComposers
                 'short' => $date->copy()->locale('ru')->isoFormat('MMM'),
                 'label' => $date->copy()->locale('ru')->isoFormat('MMMM YYYY'),
                 'sum' => (int) $orders->sum('amount_total'),
+                'delivery_cost' => Order::deliverySum($orders),
                 'count' => $orders->count(),
                 'is_selected' => $date->format('Y-m') === $selected->format('Y-m'),
                 'is_current' => $date->format('Y-m') === $currentMonth,
@@ -43,6 +44,7 @@ class YearRevenueBlockComposers
             'months' => $months,
             'scaleMax' => $this->niceMax(max($sums ?: [0])),
             'yearSum' => array_sum($sums),
+            'totalDelivery' => Order::deliverySum($months),
         ]);
     }
 

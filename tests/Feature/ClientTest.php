@@ -75,18 +75,20 @@ test('поиск по телефону: клиент или 404', function () {
 
 test('карточка: статистика без отменённых заказов', function () {
     $client = Client::factory()->create();
-    $make = fn (string $status, int $total, int $payed, string $date) => Order::factory()->for($client)->create([
+    $make = fn (string $status, int $total, int $payed, string $date, ?int $delivery = null) => Order::factory()->for($client)->create([
         'status' => $status, 'amount_total' => $total, 'amount_payed' => $payed, 'date_issue' => $date,
+        'delivery_cost' => $delivery,
     ]);
-    $make(Order::STATUS_COMPLETE, 300_000, 300_000, '2026-10-01 10:00:00');
+    $make(Order::STATUS_COMPLETE, 300_000, 300_000, '2026-10-01 10:00:00', 35_000);
     $make(Order::STATUS_COMPLETE, 500_000, 200_000, '2026-10-15 10:00:00'); // долг 3 000 ₽
     $make(Order::STATUS_ACCEPT, 100_000, 0, '2026-11-20 10:00:00');         // долг 1 000 ₽
-    $make(Order::STATUS_CANCELED, 900_000, 0, '2026-11-25 10:00:00');       // не учитывается
+    $make(Order::STATUS_CANCELED, 900_000, 0, '2026-11-25 10:00:00', 80_000); // не учитывается
     Order::factory()->create(['amount_total' => 999_999]);                   // чужой заказ
 
     $response = $this->get(route('client.edit', $client))
         ->assertOk()
         ->assertViewHas('orders', fn ($orders) => $orders->total() === 4)
+        ->assertSee('Доставка ' . rub('350 ₽'))
         ->assertSee(rub('9 000 ₽'))
         ->assertSee(rub('4 000 ₽'));
 
@@ -94,6 +96,7 @@ test('карточка: статистика без отменённых зак�
         ->total_count->toBe(4)
         ->active_count->toBe(3)
         ->canceled_count->toBe(1)
+        ->delivery_cost->toBe(35_000)
         ->amount_total->toBe(900_000)
         ->amount_payed->toBe(500_000)
         ->debt->toBe(400_000)

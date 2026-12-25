@@ -2,9 +2,7 @@
 
 namespace App\Actions\Order;
 
-use App\Exceptions\BusinessException;
 use App\Models\Order;
-use App\Models\Product;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -17,19 +15,17 @@ class StoreOrderAction
     public function handle(array $fields): Order
     {
         return DB::transaction(function () use ($fields) {
-            $data = [
-                'date_issue' => Carbon::parse($fields['date_issue'])->format('Y-m-d H:i:s'),
+            $order = Order::create([
+                'date_issue' => Carbon::parse($fields['date_issue'])->toDateTimeString(),
                 'client_id' => $fields['client_id'],
                 'description' => $fields['description'],
                 'amount_total' => $fields['amount_total'],
+                'delivery_cost' => $fields['delivery_cost'] ?? null,
                 'amount_payed' => $fields['amount_payed'],
                 'status' => $fields['status'],
-            ];
+            ]);
 
-            $productIds = $fields['product_ids'];
-
-            $order = Order::create($data);
-            $this->syncOrderProductAction->handle($order, $productIds);
+            $this->syncOrderProductAction->handle($order, $fields['product_ids']);
 
             return $order;
         });

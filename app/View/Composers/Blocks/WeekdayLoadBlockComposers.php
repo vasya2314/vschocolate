@@ -30,7 +30,7 @@ class WeekdayLoadBlockComposers
         // 0 — понедельник … 6 — воскресенье
         $byWeekday = Order::notCanceled()
             ->issuedBetween($from, $to)
-            ->get(['date_issue', 'amount_total'])
+            ->get(['date_issue', 'amount_total', 'delivery_cost'])
             ->groupBy(fn (Order $order) => Carbon::parse($order->date_issue)->dayOfWeekIso - 1);
 
         // Сколько раз каждый день недели встречается в периоде
@@ -49,6 +49,7 @@ class WeekdayLoadBlockComposers
                 'count' => $count,
                 'avg' => $occurrences[$i] > 0 ? $count / $occurrences[$i] : 0,
                 'sum' => (int) $orders->sum('amount_total'),
+                'delivery_cost' => Order::deliverySum($orders),
                 'is_weekend' => $i >= 5,
             ];
         }

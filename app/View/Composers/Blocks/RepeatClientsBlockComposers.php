@@ -26,6 +26,8 @@ class RepeatClientsBlockComposers
         $clients = Client::withTrashed()
             ->withCount(['orders as active_orders_count' => $notCanceled])
             ->withSum(['orders as active_orders_sum' => $notCanceled], 'amount_total')
+            ->withSum(['orders as active_orders_delivery' => $notCanceled], 'delivery_cost')
+            ->withCasts(['active_orders_delivery' => 'integer'])
             ->get()
             ->keyBy('id');
 
@@ -45,6 +47,7 @@ class RepeatClientsBlockComposers
                 'client' => $client,
                 'count' => $client->active_orders_count,
                 'total' => (int) $client->active_orders_sum,
+                'delivery_cost' => $client->active_orders_delivery,
             ]);
 
         $view->with([

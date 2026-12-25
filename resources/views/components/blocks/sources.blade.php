@@ -18,6 +18,7 @@
                     </div>
                     <p class="mt-1 text-xs text-gray-500">
                         Новых клиентов: {{ $row['clients'] }} · заказов: {{ $row['orders'] }}
+                        <x-orders.delivery :cost="$row['delivery_cost']" />
                     </p>
                 </div>
             @endforeach

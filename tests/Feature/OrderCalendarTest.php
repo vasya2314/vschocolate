@@ -49,15 +49,16 @@ test('сетка месяца — полные недели с понедель�
         ->and($days['2026-11-18']['is_today'])->toBeTrue();
 });
 
-test('сумма дня без отменённых заказов', function () {
-    calendarOrder('2026-11-20 10:00:00', ['amount_total' => 300_000, 'status' => Order::STATUS_ACCEPT]);
-    calendarOrder('2026-11-20 11:00:00', ['amount_total' => 500_000, 'status' => Order::STATUS_CANCELED]);
+test('сумма дня и доставка без отменённых заказов', function (string $mode) {
+    calendarOrder('2026-11-20 10:00:00', ['amount_total' => 300_000, 'delivery_cost' => 35_000, 'status' => Order::STATUS_ACCEPT]);
+    calendarOrder('2026-11-20 11:00:00', ['amount_total' => 500_000, 'delivery_cost' => 80_000, 'status' => Order::STATUS_CANCELED]);
 
-    $days = calendarDays($this, route('order.calendar'));
+    $days = calendarDays($this, route('order.calendar', ['view' => $mode]));
 
     expect($days['2026-11-20']['orders'])->toHaveCount(2)
-        ->and($days['2026-11-20']['sum'])->toBe(rub('3 000 ₽'));
-});
+        ->and($days['2026-11-20']['sum'])->toBe(rub('3 000 ₽'))
+        ->and($days['2026-11-20']['delivery_cost'])->toBe(35_000);
+})->with(['month', 'week']);
 
 test('неделя показывает только текущую неделю', function () {
     $inWeek = calendarOrder('2026-11-22 10:00:00');
@@ -89,3 +90,27 @@ test('заказы удалённого клиента остаются в ка�
 
     $this->get(route('order.calendar'))->assertOk()->assertSee('№' . $order->id);
 });
+
+test('доставка в сетке и мобильном списке у каждого заказа', function (string $mode) {
+    $orders = [
+        calendarOrder('2026-11-18 15:00:00', ['delivery_cost' => null])->id => null,
+        calendarOrder('2026-11-18 16:00:00', ['delivery_cost' => 0])->id => rub('0 ₽'),
+        calendarOrder('2026-11-18 17:00:00', ['delivery_cost' => 35_000])->id => rub('350 ₽'),
+    ];
+
+    $response = $this->get(route('order.calendar', ['view' => $mode]))->assertOk();
+    $xpath = responseXPath($response);
+
+    foreach ($orders as $id => $value) {
+        $url = route('order.edit', $id);
+        $cards = $xpath->query("//a[@href='$url']");
+        expect($cards)->toHaveCount(2);
+        foreach ($cards as $card) {
+            if ($value === null) {
+                expect($card->textContent)->not->toContain('Доставка');
+            } else {
+                expect($card->textContent)->toContain("Доставка $value");
+            }
+        }
+    }
+})->with(['month', 'week']);

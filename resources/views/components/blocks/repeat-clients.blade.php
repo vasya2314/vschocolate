@@ -35,7 +35,10 @@
                         @endif
                         <span class="text-xs text-gray-400">{{ $row['client']->phone_view }}</span>
                     </span>
-                    <span class="text-gray-700 whitespace-nowrap">{{ kopToRubView($row['total']) }} <span class="text-gray-400">· {{ $row['count'] }} зак.</span></span>
+                    <span class="text-gray-700 whitespace-nowrap">
+                        {{ kopToRubView($row['total']) }} <span class="text-gray-400">· {{ $row['count'] }} зак.</span>
+                        <x-orders.delivery :cost="$row['delivery_cost']" class="text-right text-xs text-gray-500" />
+                    </span>
                 </li>
             @endforeach
         </ol>

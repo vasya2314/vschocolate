@@ -15,24 +15,25 @@ class OrdersChartBlockComposers
         $from = ($data['from'] ?? Carbon::now()->startOfMonth())->copy()->startOfDay();
         $to = ($data['to'] ?? Carbon::now()->endOfMonth())->copy()->endOfDay();
 
-        $orders = Order::query()
-            ->where('status', '!=', Order::STATUS_CANCELED)
-            ->whereBetween('date_issue', [$from, $to])
-            ->get(['date_issue', 'amount_total'])
-            ->groupBy(fn (Order $order) => Carbon::parse($order->date_issue)->format('Y-m-d'));
+        $orders = Order::notCanceled()
+            ->issuedBetween($from, $to)
+            ->get(['date_issue', 'amount_total', 'delivery_cost']);
+
+        $byDay = $orders->groupBy(fn (Order $order) => Carbon::parse($order->date_issue)->format('Y-m-d'));
 
         $today = Carbon::today()->format('Y-m-d');
         $days = [];
 
         foreach (CarbonPeriod::create($from, $to->copy()->startOfDay()) as $date) {
             $key = $date->format('Y-m-d');
-            $dayOrders = $orders->get($key, collect());
+            $dayOrders = $byDay->get($key, collect());
 
             $days[] = [
                 'day' => $date->day,
                 'label' => $date->copy()->locale('ru')->isoFormat('D MMMM, dd'),
                 'count' => $dayOrders->count(),
-                'sum' => kopToRubView((int) round($dayOrders->sum('amount_total'))),
+                'sum' => kopToRubView($dayOrders->sum('amount_total')),
+                'delivery_cost' => Order::deliverySum($dayOrders),
                 'is_today' => $key === $today,
                 'is_weekend' => $date->isWeekend(),
                 'url' => route('order.index', ['date_from' => $key, 'date_to' => $key]),
@@ -47,7 +48,8 @@ class OrdersChartBlockComposers
             'days' => $days,
             'scaleMax' => $scaleMax,
             'totalCount' => array_sum($counts),
-            'totalSum' => kopToRubView((int) round($orders->flatten()->sum('amount_total'))),
+            'totalSum' => kopToRubView($orders->sum('amount_total')),
+            'totalDelivery' => Order::deliverySum($days),
         ]);
     }
 }

@@ -9,6 +9,7 @@
                 <h2 class="text-xs font-semibold text-gray-600 sm:text-sm">{{ $item['name'] }}</h2>
             </div>
             <p class="mt-3 text-xl leading-tight font-extrabold tracking-tight sm:text-2xl xl:text-[1.7rem]">{{ $item['value'] }}</p>
+            <x-orders.delivery :cost="$item['delivery_cost'] ?? null" class="text-xs text-gray-500" />
             @if($item['delta'] && $item['delta']['text'] !== '—')
                 <p class="mt-2 flex flex-wrap items-center gap-1 text-xs text-gray-500" title="{{ $item['delta']['title'] }}">
                     <span class="rounded-md px-1.5 py-0.5 font-bold {{ $tones[$item['delta']['tone']] }}">{{ $item['delta']['text'] }}</span>
